@@ -1,0 +1,21 @@
+{
+  "table": "catch_table_v001",
+  "note": "Placeholder primitives at real-world sizes. shape drives procedural geometry until modelled assets exist. size is the longest dimension in metres. depthBand picks where it can spawn.",
+  "items": [
+    { "id":"bolts",    "name":"Cluster of bolts",  "shape":"box",      "size":0.12, "mass":0.3,  "ferrous":true,  "value":1,   "weight":22, "depth":[3,14], "color":"#6B6459" },
+    { "id":"keyring",  "name":"Old keyring",       "shape":"torus",    "size":0.08, "mass":0.15, "ferrous":true,  "value":2,   "weight":14, "depth":[3,14], "color":"#8A8272" },
+    { "id":"padlock",  "name":"Rusted padlock",    "shape":"box",      "size":0.10, "mass":0.5,  "ferrous":true,  "value":4,   "weight":12, "depth":[3,14], "color":"#7A5C46" },
+    { "id":"horseshoe","name":"Horseshoe",         "shape":"torus",    "size":0.14, "mass":0.6,  "ferrous":true,  "value":6,   "weight":9,  "depth":[3,10], "color":"#6E6155" },
+    { "id":"wrench",   "name":"Bent wrench",       "shape":"bar",      "size":0.30, "mass":0.9,  "ferrous":true,  "value":7,   "weight":9,  "depth":[3,12], "color":"#8B8B92" },
+    { "id":"cleat",    "name":"Boat cleat",        "shape":"box",      "size":0.25, "mass":2.5,  "ferrous":true,  "value":10,  "weight":7,  "depth":[3,10], "color":"#9AA0A6" },
+    { "id":"lantern",  "name":"Lantern frame",     "shape":"box",      "size":0.35, "mass":3.0,  "ferrous":true,  "value":18,  "weight":5,  "depth":[5,14], "color":"#5E5A4E" },
+    { "id":"chain",    "name":"Length of chain",   "shape":"cylinder", "size":0.60, "mass":6.0,  "ferrous":true,  "value":14,  "weight":6,  "depth":[4,14], "color":"#6A6A70" },
+    { "id":"bicycle",  "name":"Bicycle frame",     "shape":"bar",      "size":1.10, "mass":11.0, "ferrous":true,  "value":20,  "weight":4,  "depth":[5,12], "color":"#4E5A63" },
+    { "id":"cashbox",  "name":"Cash box",          "shape":"box",      "size":0.40, "mass":12.0, "ferrous":true,  "value":55,  "weight":2,  "depth":[7,14], "color":"#5A4A38" },
+    { "id":"anchor",   "name":"Small anchor",      "shape":"anchor",   "size":0.70, "mass":18.0, "ferrous":true,  "value":45,  "weight":3,  "depth":[6,14], "color":"#6B6459" },
+    { "id":"bell",     "name":"Ship's bell",       "shape":"cone",     "size":0.35, "mass":25.0, "ferrous":true,  "value":90,  "weight":1,  "depth":[8,14], "color":"#B08D57" },
+    { "id":"can",      "name":"Drink can",         "shape":"cylinder", "size":0.12, "mass":0.02, "ferrous":false, "value":0,   "weight":8,  "depth":[3,14], "color":"#C4C9CE" },
+    { "id":"casing",   "name":"Brass casing",      "shape":"cylinder", "size":0.08, "mass":0.10, "ferrous":false, "value":0,   "weight":5,  "depth":[3,14], "color":"#C9A227" },
+    { "id":"spoon",    "name":"Steel spoon",       "shape":"bar",      "size":0.18, "mass":0.05, "ferrous":false, "value":0,   "weight":5,  "depth":[3,14], "color":"#CDD3D8" }
+  ]
+}

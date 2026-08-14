@@ -1,0 +1,57 @@
+{
+  "profile": "pad_profile_v006",
+  "note": "Standard W3C mapping. Device: Xbox 360 Controller (XInput STANDARD GAMEPAD). Deadzone is a placeholder until the hands-off measurement is run.",
+  "axes": {
+    "turn":  { "index": 0, "invert": false },
+    "move":  { "index": 1, "invert": true },
+    "lookX": { "index": 2, "invert": false },
+    "lookY": { "index": 3, "invert": true }
+  },
+  "actions": {
+    "charge": 7,
+    "slowReel": 6,
+    "reel": 1,
+    "cancel": 0,
+    "pause": 9,
+    "alignBody": 10,
+    "recenter": 11,
+    "interact": 2,
+    "toolToggle": 3,
+    "cameraView": 5,
+    "menuUp": 12,
+    "menuDown": 13,
+    "menuLeft": 14,
+    "menuRight": 15
+  },
+  "settings": {
+    "deadzone": 0.12,
+    "expo": 1.35,
+    "leftStickMode": "turn",
+    "turnRateLeft": 90,
+    "turnRateRight": 180,
+    "pitchRate": 120,
+    "pitchMin": -80,
+    "pitchMax": 80,
+    "lookOffsetMax": 120,
+    "autoRecenter": false,
+    "autoRecenterRate": 60,
+    "invertLookY": false,
+    "rumbleMaster": 1.0
+  },
+  "rumble": {
+    "cues": {
+      "splash":  { "ms": 90,  "intensity": 0.85, "bias": 0.85 },
+      "bottom":  { "ms": 90,  "intensity": 0.60, "bias": 0.20 },
+      "contact": { "ms": 110, "intensity": 1.00, "bias": 0.50 }
+    },
+    "reel": {
+      "idleIntensity": 0.05,
+      "base": 0.10,
+      "span": 0.75,
+      "exponent": 0.6,
+      "maxMassKg": 30,
+      "refreshMs": 90,
+      "durationMs": 150
+    }
+  }
+}

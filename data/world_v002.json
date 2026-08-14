@@ -1,0 +1,35 @@
+{
+  "world": "world_v002",
+  "note": "Levels surveyed from lighthouse_magnets_v001.blend. gameX = blenderX, gameZ = -blenderY, gameY = blenderZ. Waterline Y=0, island and dock at Y=1.0.",
+  "waterY": 0.0,
+  "eyeHeight": 1.62,
+  "playerRadius": 0.30,
+  "walkSpeed": 2.2,
+  "climbSpeed": 1.7,
+  "stepMax": 0.35,
+  "spawn": { "x": 1.15, "z": 11.0, "yaw": 180 },
+
+  "regions": [
+    { "name": "island",  "type": "rect", "minX": -10.30, "maxX": 13.40, "minZ": -5.50, "maxZ":  6.20, "y": 1.00 },
+    { "name": "dock",    "type": "rect", "minX":  -0.10, "maxX":  2.40, "minZ":  5.50, "maxZ": 18.20, "y": 1.00 },
+    { "name": "ramp",    "type": "ramp", "minX":   4.00, "maxX":  4.85, "minZ": -0.54, "maxZ":  1.26, "axis": "x", "y0": 1.47, "y1": 1.00 },
+    { "name": "terrace", "type": "rect", "minX":  -1.50, "maxX":  3.85, "minZ": -1.50, "maxZ":  2.28, "y": 1.48 },
+    { "name": "plinth",  "type": "rect", "minX":  -0.99, "maxX":  3.27, "minZ": -0.99, "maxZ":  1.52, "y": 1.68 },
+    { "name": "mid",     "type": "rect", "minX":   1.00, "maxX":  3.00, "minZ": -0.50, "maxZ":  1.50, "y": 3.68 },
+    { "name": "gallery", "type": "disc", "cx": 0.0, "cz": 0.0, "radius": 1.00, "innerRadius": 0.30, "y": 10.03 }
+  ],
+
+  "blockers": [
+    { "name": "shaft",    "type": "disc", "cx": 0.0, "cz": 0.0, "radius": 1.00, "yMin": 1.00, "yMax": 10.00 },
+    { "name": "midblock", "type": "rect", "minX": 0.97, "maxX": 3.38, "minZ": -0.53, "maxZ": 1.53, "yMin": 1.00, "yMax": 3.66 }
+  ],
+
+  "ladders": [
+    { "name": "lower", "x": 2.00, "z": -0.60, "bottomY": 1.68, "topY": 3.68, "facing": 180, "reach": 1.00,
+      "exitBottom": { "x": 2.00, "z": -0.90 }, "exitTop": { "x": 2.00, "z": 0.10 } },
+    { "name": "upper", "x": 0.85, "z":  0.00, "bottomY": 3.68, "topY": 10.03, "facing": 90, "reach": 1.00,
+      "exitBottom": { "x": 1.25, "z": 0.00 }, "exitTop": { "x": 0.68, "z": 0.00 } }
+  ],
+
+  "fishingZone": { "minX": -0.10, "maxX": 2.40, "minZ": 12.20, "maxZ": 18.20 }
+}

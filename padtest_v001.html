@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>padtest v001 - magnet fishing input bench</title>
+<style>
+:root{
+  --bg:#10171A; --panel:#172126; --well:#0C1215; --rule:#2A3A41;
+  --ink:#C8D6DA; --dim:#6E858D; --mint:#6FD3C4; --amber:#E8A33D; --sig:#E2564B;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Consolas,"Liberation Mono",monospace;
+  --sans:ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 20px 60px}
+.mast{display:flex;align-items:baseline;gap:14px;border-bottom:1px solid var(--rule);padding-bottom:10px;margin-bottom:18px;flex-wrap:wrap}
+.mast h1{font-size:13px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;margin:0}
+.mast .sub{font-family:var(--mono);font-size:12px;color:var(--dim)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--sig);display:inline-block;margin-right:6px;vertical-align:1px}
+.dot.on{background:var(--mint)}
+h2{font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin:0 0 10px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--rule);padding:14px 16px 16px;margin-bottom:18px}
+.gate{text-align:center;padding:54px 20px;border:1px dashed var(--rule);color:var(--dim);font-family:var(--mono)}
+.idline{font-family:var(--mono);font-size:12px;line-height:1.7;color:var(--ink);word-break:break-all}
+.idline b{color:var(--dim);font-weight:400;display:inline-block;min-width:78px}
+.warn{border-left:2px solid var(--amber);padding:8px 12px;margin-top:10px;font-size:12px;color:var(--amber);background:rgba(232,163,61,.07)}
+.btns{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px}
+.b{background:var(--well);border:1px solid var(--rule);padding:6px 4px;text-align:center;font-family:var(--mono);font-size:11px;color:var(--dim);position:relative;overflow:hidden}
+.b .n{font-size:14px;color:var(--ink);display:block;line-height:1.3}
+.b.hot{border-color:var(--amber);color:var(--amber)}
+.b.hot .n{color:var(--amber)}
+.b .fill{position:absolute;left:0;bottom:0;width:100%;background:rgba(232,163,61,.18);height:0}
+.ax{margin-bottom:9px}
+.axhead{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--dim);margin-bottom:3px}
+.axhead span:last-child{color:var(--ink)}
+.meter{position:relative;height:20px;background:var(--well);border:1px solid var(--rule)}
+.meter .mid{position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--rule)}
+.meter .dz{position:absolute;top:0;bottom:0;background:rgba(200,214,218,.10)}
+.meter .val{position:absolute;top:0;bottom:0;background:var(--mint);opacity:.85}
+.step{font-family:var(--mono);font-size:13px;color:var(--dim);padding:5px 0;border-bottom:1px solid rgba(42,58,65,.5);display:flex;justify-content:space-between;gap:12px}
+.step.now{color:var(--sig)}
+.step.done{color:var(--mint)}
+.step .res{color:var(--ink)}
+.prompt{font-size:20px;font-weight:500;letter-spacing:.01em;margin:6px 0 4px;min-height:28px}
+.prompt.wait{color:var(--dim);font-size:14px}
+button{font-family:var(--sans);font-size:13px;background:transparent;color:var(--ink);border:1px solid var(--rule);padding:8px 14px;cursor:pointer;letter-spacing:.02em}
+button:hover{border-color:var(--mint);color:var(--mint)}
+button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+button.primary{border-color:var(--mint);color:var(--mint)}
+button:disabled{opacity:.35;cursor:not-allowed;border-color:var(--rule);color:var(--dim)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+textarea{width:100%;height:230px;background:var(--well);color:var(--mint);border:1px solid var(--rule);font-family:var(--mono);font-size:11px;padding:10px;resize:vertical;line-height:1.55}
+.hint{font-size:12px;color:var(--dim);line-height:1.6;margin-top:10px}
+.rz{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.rz button{text-align:left;padding:10px 12px}
+.rz small{display:block;font-family:var(--mono);font-size:10px;color:var(--dim);margin-top:3px}
+@media(prefers-reduced-motion:no-preference){.flash{animation:fl .35s ease-out}}
+@keyframes fl{from{background:rgba(111,211,196,.22)}to{background:transparent}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="mast">
+  <h1>Padtest v001</h1>
+  <div class="sub">magnet fishing &mdash; controller bench</div>
+  <div class="sub" style="margin-left:auto"><span class="dot" id="dot"></span><span id="conn">no device</span></div>
+</div>
+
+<div id="gate" class="gate">Press any button on the controller to wake it.<br>Browsers hide gamepads until you do.</div>
+
+<div id="main" style="display:none">
+
+  <div class="panel">
+    <h2>Device</h2>
+    <div class="idline" id="idbox"></div>
+    <div id="warnbox"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Capture profile</h2>
+    <div class="prompt" id="prompt">Ready.</div>
+    <div class="hint" id="phint">Run through ten inputs. Release everything between steps.</div>
+    <div class="row">
+      <button class="primary" id="startBtn">Start capture</button>
+      <button id="skipBtn" disabled>Skip step</button>
+      <button id="resetBtn">Reset</button>
+    </div>
+    <div style="margin-top:14px" id="steps"></div>
+  </div>
+
+  <div class="cols">
+    <div class="panel">
+      <h2>Buttons</h2>
+      <div class="btns" id="btns"></div>
+      <div class="hint">Amber = pressed. Bar height = analog value, so triggers show partial travel.</div>
+    </div>
+    <div class="panel">
+      <h2>Axes</h2>
+      <div id="axes"></div>
+      <div class="hint">Pale band = drift envelope measured while the stick sits idle. Read your deadzone off it.</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Rumble bench</h2>
+    <div class="rz">
+      <button data-r="60,0.0,0.45">Splash<small>60ms weak 0.45</small></button>
+      <button data-r="90,0.35,0.10">Bottom contact<small>90ms strong 0.35</small></button>
+      <button data-r="140,0.85,0.35">Object contact<small>140ms strong 0.85</small></button>
+      <button data-r="900,0.30,0.30">Reel tension<small>900ms sustained 0.30</small></button>
+    </div>
+    <div class="hint" id="rumhint"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Profile output</h2>
+    <textarea id="out" spellcheck="false" readonly></textarea>
+    <div class="row">
+      <button id="copyBtn">Copy JSON</button>
+      <button id="dlBtn">Download pad_profile_v001.json</button>
+    </div>
+    <div class="hint">Save into <span style="font-family:var(--mono)">S:\magnets\data\</span> once the capture reads clean.</div>
+  </div>
+
+</div>
+</div>
+
+<script>
+"use strict";
+
+var STEPS = [
+  {k:"moveX",    label:"Left stick, X",   prompt:"Push the LEFT stick fully RIGHT",   type:"axis"},
+  {k:"moveY",    label:"Left stick, Y",   prompt:"Push the LEFT stick fully DOWN",    type:"axis"},
+  {k:"lookX",    label:"Right stick, X",  prompt:"Push the RIGHT stick fully RIGHT",  type:"axis"},
+  {k:"lookY",    label:"Right stick, Y",  prompt:"Push the RIGHT stick fully DOWN",   type:"axis"},
+  {k:"charge",   label:"Charge throw",    prompt:"Pull and hold ZR",                  type:"any"},
+  {k:"slowReel", label:"Slow reel",       prompt:"Pull ZL",                           type:"any"},
+  {k:"reel",     label:"Reel in",         prompt:"Press A",                           type:"any"},
+  {k:"cancel",   label:"Cancel / drop",   prompt:"Press B",                           type:"any"},
+  {k:"pause",    label:"Pause",           prompt:"Press + (Start)",                   type:"any"},
+  {k:"dpadUp",   label:"D-pad up",        prompt:"Press D-pad UP",                    type:"any"}
+];
+
+var padIndex = null, prev = null, bindings = {}, stepIdx = -1, armed = false;
+var env = [], nButtons = 0, nAxes = 0, built = false, rumbleOK = null;
+
+function pad(){
+  var list = navigator.getGamepads ? navigator.getGamepads() : [];
+  if(padIndex !== null && list[padIndex]) return list[padIndex];
+  for(var i=0;i<list.length;i++) if(list[i]){ padIndex = i; return list[i]; }
+  return null;
+}
+
+function el(id){ return document.getElementById(id); }
+
+function buildUI(gp){
+  nButtons = gp.buttons.length; nAxes = gp.axes.length;
+  env = []; for(var i=0;i<nAxes;i++) env.push({lo:0,hi:0});
+  var bh = "";
+  for(var b=0;b<nButtons;b++)
+    bh += '<div class="b" id="b'+b+'"><div class="fill" id="bf'+b+'"></div><span class="n">'+b+'</span>btn</div>';
+  el("btns").innerHTML = bh;
+  var ah = "";
+  for(var a=0;a<nAxes;a++)
+    ah += '<div class="ax"><div class="axhead"><span>axis '+a+'</span><span id="av'+a+'">0.000</span></div>'
+        + '<div class="meter"><div class="dz" id="ad'+a+'"></div><div class="mid"></div><div class="val" id="am'+a+'"></div></div></div>';
+  el("axes").innerHTML = ah;
+  el("idbox").innerHTML =
+      "<b>id</b>" + gp.id + "<br><b>mapping</b>" + (gp.mapping || "(none reported)")
+    + "<br><b>index</b>" + gp.index + "<br><b>buttons</b>" + nButtons + "<br><b>axes</b>" + nAxes
+    + "<br><b>rumble</b>" + describeRumble(gp);
+  var w = "";
+  if(gp.mapping !== "standard")
+    w += '<div class="warn">Mapping is not standard, so button indices are whatever the driver felt like. '
+       + 'If the controller has a PC/XInput mode toggle, switch to it and reload &mdash; rumble is much more likely to work there too.</div>';
+  if(!hasRumble(gp))
+    w += '<div class="warn">No vibrationActuator on this device. Rumble cues will not fire.</div>';
+  el("warnbox").innerHTML = w;
+  renderSteps();
+  built = true;
+}
+
+function hasRumble(gp){ return !!(gp && gp.vibrationActuator && gp.vibrationActuator.playEffect); }
+function describeRumble(gp){
+  if(!hasRumble(gp)) return "unsupported";
+  var e = gp.vibrationActuator.effects;
+  return "vibrationActuator" + (e ? " [" + e.join(", ") + "]" : "");
+}
+
+function renderSteps(){
+  var h = "";
+  for(var i=0;i<STEPS.length;i++){
+    var s = STEPS[i], cls = i === stepIdx ? "now" : (bindings[s.k] ? "done" : "");
+    var b = bindings[s.k], res = "&mdash;";
+    if(b) res = b.type === "axis"
+      ? ("axis " + b.index + (b.invert ? " inverted" : ""))
+      : (b.type === "button" ? ("button " + b.index) : ("axis " + b.index + " @ " + b.value.toFixed(2)));
+    h += '<div class="step '+cls+'"><span>'+s.label+'</span><span class="res">'+res+'</span></div>';
+  }
+  el("steps").innerHTML = h;
+  writeOut();
+}
+
+function allReleased(gp){
+  for(var i=0;i<gp.buttons.length;i++) if(gp.buttons[i].value > 0.18) return false;
+  for(var a=0;a<gp.axes.length;a++) if(Math.abs(gp.axes[a]) > 0.30) return false;
+  return true;
+}
+
+function tick(){
+  var gp = pad();
+  el("dot").className = "dot" + (gp ? " on" : "");
+  el("conn").textContent = gp ? "connected" : "no device";
+  if(!gp){ prev = null; requestAnimationFrame(tick); return; }
+  if(!built){ el("gate").style.display = "none"; el("main").style.display = ""; buildUI(gp); }
+
+  for(var b=0;b<nButtons && b<gp.buttons.length;b++){
+    var btn = gp.buttons[b], node = el("b"+b);
+    if(node){
+      node.className = "b" + (btn.pressed || btn.value > 0.5 ? " hot" : "");
+      el("bf"+b).style.height = (btn.value*100).toFixed(1) + "%";
+    }
+  }
+  for(var a=0;a<nAxes && a<gp.axes.length;a++){
+    var v = gp.axes[a];
+    el("av"+a).textContent = (v<0?"":"+") + v.toFixed(3);
+    var m = el("am"+a), half = Math.min(Math.abs(v),1) * 50;
+    m.style.left = (v >= 0 ? 50 : 50 - half) + "%";
+    m.style.width = half + "%";
+    if(Math.abs(v) < 0.35){
+      if(v < env[a].lo) env[a].lo = v;
+      if(v > env[a].hi) env[a].hi = v;
+    }
+    var d = el("ad"+a);
+    d.style.left = (50 + env[a].lo*50) + "%";
+    d.style.width = ((env[a].hi - env[a].lo) * 50) + "%";
+  }
+
+  if(stepIdx >= 0 && stepIdx < STEPS.length && prev){
+    if(!armed){
+      if(allReleased(gp)){ armed = true; el("prompt").textContent = STEPS[stepIdx].prompt; el("prompt").className = "prompt"; }
+      else { el("prompt").textContent = "Release everything first."; el("prompt").className = "prompt wait"; }
+    } else {
+      var hit = detect(gp, STEPS[stepIdx].type);
+      if(hit){
+        bindings[STEPS[stepIdx].k] = hit;
+        el("steps").classList.add("flash");
+        setTimeout(function(){ el("steps").classList.remove("flash"); }, 360);
+        advance();
+      }
+    }
+  }
+
+  prev = { buttons: gp.buttons.map(function(x){ return x.value; }), axes: gp.axes.slice() };
+  requestAnimationFrame(tick);
+}
+
+function detect(gp, mode){
+  if(mode !== "axis"){
+    for(var b=0;b<gp.buttons.length;b++){
+      var now = gp.buttons[b].value, was = prev.buttons[b] || 0;
+      if(now > 0.6 && was <= 0.6) return { type:"button", index:b };
+    }
+  }
+  var best = -1, bestAmt = 0.6;
+  for(var a=0;a<gp.axes.length;a++){
+    var amt = Math.abs(gp.axes[a] - (prev.axes[a] || 0));
+    var abs = Math.abs(gp.axes[a]);
+    if(abs > 0.6 && abs > bestAmt && amt > 0.15){ best = a; bestAmt = abs; }
+  }
+  if(best >= 0){
+    return mode === "axis"
+      ? { type:"axis", index:best, invert: gp.axes[best] < 0 }
+      : { type:"axisHat", index:best, value: Number(gp.axes[best].toFixed(3)) };
+  }
+  return null;
+}
+
+function advance(){
+  stepIdx++;
+  armed = false;
+  if(stepIdx >= STEPS.length){
+    stepIdx = -1;
+    el("prompt").textContent = "Capture complete.";
+    el("prompt").className = "prompt";
+    el("phint").textContent = "Check the axes read the way you expect, then copy the JSON.";
+    el("skipBtn").disabled = true;
+    el("startBtn").disabled = false;
+    el("startBtn").textContent = "Run again";
+  }
+  renderSteps();
+}
+
+function writeOut(){
+  var gp = pad();
+  var dz = env.map(function(e){ return Number(Math.max(Math.abs(e.lo), Math.abs(e.hi)).toFixed(3)); });
+  var suggested = dz.length ? Number((Math.max.apply(null, dz) + 0.03).toFixed(2)) : 0.12;
+  el("out").value = JSON.stringify({
+    profile: "pad_profile_v001",
+    capturedAt: new Date().toISOString(),
+    device: gp ? { id: gp.id, mapping: gp.mapping || null, buttons: gp.buttons.length, axes: gp.axes.length } : null,
+    rumble: { supported: hasRumble(gp), verified: rumbleOK },
+    deadzone: { perAxisDrift: dz, suggested: suggested },
+    bindings: bindings
+  }, null, 2);
+}
+
+el("startBtn").onclick = function(){
+  bindings = {}; stepIdx = 0; armed = false;
+  el("skipBtn").disabled = false;
+  el("startBtn").disabled = true;
+  el("phint").textContent = "Release everything between steps or the next one fires instantly.";
+  renderSteps();
+};
+el("skipBtn").onclick = function(){ if(stepIdx >= 0) advance(); };
+el("resetBtn").onclick = function(){
+  bindings = {}; stepIdx = -1; armed = false; rumbleOK = null;
+  for(var i=0;i<env.length;i++) env[i] = {lo:0,hi:0};
+  el("startBtn").disabled = false; el("skipBtn").disabled = true;
+  el("startBtn").textContent = "Start capture";
+  el("prompt").textContent = "Ready."; el("prompt").className = "prompt";
+  el("phint").textContent = "Run through ten inputs. Release everything between steps.";
+  renderSteps();
+};
+
+var rbtns = document.querySelectorAll(".rz button");
+for(var i=0;i<rbtns.length;i++){
+  rbtns[i].onclick = function(){
+    var p = this.getAttribute("data-r").split(","), gp = pad();
+    if(!hasRumble(gp)){ rumbleOK = false; el("rumhint").textContent = "No actuator on this device."; writeOut(); return; }
+    gp.vibrationActuator.playEffect("dual-rumble", {
+      startDelay: 0, duration: Number(p[0]),
+      strongMagnitude: Number(p[1]), weakMagnitude: Number(p[2])
+    }).then(function(r){
+      rumbleOK = (r === "complete" || r === undefined);
+      el("rumhint").textContent = "Fired, result: " + r + ". If you felt nothing, try PC/XInput mode.";
+      writeOut();
+    }).catch(function(e){
+      rumbleOK = false;
+      el("rumhint").textContent = "playEffect rejected: " + e.message;
+      writeOut();
+    });
+  };
+}
+
+el("copyBtn").onclick = function(){
+  el("out").select();
+  navigator.clipboard.writeText(el("out").value).then(function(){
+    el("copyBtn").textContent = "Copied";
+    setTimeout(function(){ el("copyBtn").textContent = "Copy JSON"; }, 1200);
+  });
+};
+el("dlBtn").onclick = function(){
+  var blob = new Blob([el("out").value], {type:"application/json"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "pad_profile_v001.json";
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+};
+
+window.addEventListener("gamepadconnected", function(e){ padIndex = e.gamepad.index; built = false; });
+window.addEventListener("gamepaddisconnected", function(){ padIndex = null; built = false; prev = null;
+  el("gate").style.display = ""; el("main").style.display = "none"; });
+
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

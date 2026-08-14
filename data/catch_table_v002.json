@@ -1,0 +1,14 @@
+{
+  "table": "catch_table_v002",
+  "note": "Real models from Catches_v001.glb. The iron ring is the one remaining primitive and is deliberately uncommon (weight 5 of 74, so roughly 3 in a 50 node field).",
+  "items": [
+    { "id":"ring",     "name":"Iron ring",       "model":null,             "shape":"torus", "size":0.12, "mass":0.4,  "ferrous":true, "value":3,   "weight":5,  "depth":[3,14], "color":"#8A8272" },
+    { "id":"hook",     "name":"Enormous hook",   "model":"catch_hook",     "size":1.20, "mass":4.0,  "ferrous":true, "value":12,  "weight":16, "depth":[3,14] },
+    { "id":"chainsaw", "name":"Chainsaw",        "model":"catch_chainsaw", "size":0.45, "mass":5.0,  "ferrous":true, "value":25,  "weight":14, "depth":[3,14] },
+    { "id":"chair",    "name":"Old chair",       "model":"catch_chair",    "size":0.85, "mass":7.0,  "ferrous":true, "value":15,  "weight":12, "depth":[3,14] },
+    { "id":"guitar",   "name":"Electric guitar", "model":"catch_guitar",   "size":1.00, "mass":3.5,  "ferrous":true, "value":35,  "weight":12, "depth":[3,14] },
+    { "id":"rifle",    "name":"M16 rifle",       "model":"catch_rifle",    "size":0.99, "mass":3.6,  "ferrous":true, "value":40,  "weight":10, "depth":[4,14] },
+    { "id":"chest",    "name":"Treasure chest",  "model":"catch_chest",    "size":0.60, "mass":30.0, "ferrous":true, "value":120, "weight":3,  "depth":[5,14] },
+    { "id":"fatboy",   "name":"Unexploded bomb", "model":"catch_fatboy",   "size":1.10, "mass":22.0, "ferrous":true, "value":200, "weight":2,  "depth":[6,14] }
+  ]
+}

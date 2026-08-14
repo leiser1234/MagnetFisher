@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>pad check</title>
+<style>
+body{background:#10171A;color:#C8D6DA;font-family:ui-monospace,Consolas,monospace;
+  font-size:13px;padding:20px;white-space:pre-wrap}
+.ok{color:#6FD3C4}.bad{color:#E2564B}.warn{color:#E8A33D}
+</style></head><body>
+<div id="out">Press any button on the controller...</div>
+<script>
+function tick(){
+  var out = document.getElementById("out");
+  var pads = navigator.getGamepads ? navigator.getGamepads() : null;
+  if (!navigator.getGamepads) {
+    out.innerHTML = '<span class="bad">navigator.getGamepads does not exist. '
+      + 'This browser or context does not support the Gamepad API.</span>';
+    return requestAnimationFrame(tick);
+  }
+  var any = null;
+  for (var i=0;i<pads.length;i++) if (pads[i]) any = pads[i];
+  if (!any) {
+    out.textContent = "No gamepad detected yet.\\n\\n"
+      + "Checklist:\\n"
+      + "  1. Press a button on the controller now (browsers hide pads until input)\\n"
+      + "  2. Is the page loaded over http://localhost:8000 (not file://)? location: "
+      + location.href + "\\n"
+      + "  3. Is this Chrome or Edge? Firefox needs about:config dom.gamepad.enabled=true. "
+      + "userAgent: " + navigator.userAgent + "\\n"
+      + "  4. Is the controller showing as connected in Windows Settings > "
+      + "Bluetooth & devices > Game controllers?";
+    return requestAnimationFrame(tick);
+  }
+  var html = '<span class="ok">GAMEPAD DETECTED</span>\\n\\n';
+  html += "id:      " + any.id + "\\n";
+  html += "index:   " + any.index + "\\n";
+  html += "mapping: " + (any.mapping || "(none - non-standard)") + "\\n";
+  html += "buttons: " + any.buttons.length + "\\n";
+  html += "axes:    " + any.axes.length + "\\n\\n";
+  html += "live buttons (press things):\\n";
+  for (var b=0;b<any.buttons.length;b++){
+    var v = any.buttons[b].value;
+    if (v > 0.05) html += "  [" + b + "] " + v.toFixed(2) + "\\n";
+  }
+  html += "\\nlive axes:\\n";
+  for (var a=0;a<any.axes.length;a++){
+    html += "  axis " + a + ": " + any.axes[a].toFixed(3) + "\\n";
+  }
+  out.innerHTML = html;
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+</script>
+</body></html>

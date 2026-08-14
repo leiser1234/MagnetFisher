@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>pad check v2</title>
+<style>
+body{background:#10171A;color:#C8D6DA;font-family:ui-monospace,Consolas,monospace;
+  font-size:13px;padding:20px;white-space:pre-wrap}
+.ok{color:#6FD3C4}.bad{color:#E2564B}.warn{color:#E8A33D}.dev{border:1px solid #2A3A41;
+  padding:10px;margin:10px 0}
+</style></head><body>
+<div id="out">Press buttons on ALL connected controllers...</div>
+<script>
+function tick(){
+  var out = document.getElementById("out");
+  var pads = navigator.getGamepads ? navigator.getGamepads() : null;
+  if (!pads) { out.textContent = "Gamepad API unsupported."; return requestAnimationFrame(tick); }
+  var found = [];
+  for (var i=0;i<pads.length;i++) if (pads[i]) found.push(pads[i]);
+  if (!found.length) {
+    out.textContent = "No gamepad detected yet. Press a button on the VOYEE now.\\n"
+      + "(Windows may be seeing it as several devices - press buttons on each one you have plugged in.)";
+    return requestAnimationFrame(tick);
+  }
+  var html = '<span class="ok">' + found.length + ' DEVICE(S) DETECTED</span>\\n\\n';
+  found.forEach(function(p){
+    html += '<span class="dev">';
+    html += "index:   " + p.index + "\\n";
+    html += "id:      " + p.id + "\\n";
+    html += "mapping: " + (p.mapping || "(none)") + "\\n";
+    html += "buttons: " + p.buttons.length + "   axes: " + p.axes.length + "\\n";
+    var live = [];
+    for (var b=0;b<p.buttons.length;b++) if (p.buttons[b].value>0.05) live.push("b"+b+"="+p.buttons[b].value.toFixed(2));
+    for (var a=0;a<p.axes.length;a++) if (Math.abs(p.axes[a])>0.08) live.push("a"+a+"="+p.axes[a].toFixed(2));
+    html += "live: " + (live.length ? live.join(" ") : "(nothing pressed)") + "\\n";
+    html += '</span>\\n';
+  });
+  out.innerHTML = html;
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+</script>
+</body></html>

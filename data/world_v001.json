@@ -1,0 +1,14 @@
+{
+  "world": "world_v001",
+  "note": "Regions derived from Lighthouse_Magnets_v001.glb bounds after the +1.0 shift. Blender Z-up converts to glTF Y-up as gameX = blenderX, gameZ = -blenderY. Rectangles are axis aligned; nudge them if you clip through something.",
+  "waterY": 0.0,
+  "eyeHeight": 1.62,
+  "playerRadius": 0.30,
+  "walkSpeed": 2.2,
+  "walkRegions": [
+    { "name": "island", "minX": -10.3, "maxX": 13.4, "minZ": -5.5, "maxZ": 6.2,  "y": 1.0 },
+    { "name": "dock",   "minX": -0.1,  "maxX": 2.4,  "minZ": 5.5,  "maxZ": 18.2, "y": 1.0 }
+  ],
+  "fishingZone": { "minX": -0.1, "maxX": 2.4, "minZ": 12.2, "maxZ": 18.2 },
+  "spawn": { "x": 1.15, "z": 0.0, "yaw": 180 }
+}

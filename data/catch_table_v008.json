@@ -1,0 +1,13 @@
+{
+  "table": "catch_table_v008",
+  "note": "guarantee forces a minimum number of that item to exist in the field at all times, topped up on respawn. Weighted rolling alone cannot guarantee rare items: at weight 2 of 74 the bomb averaged 1.1 across 79 nodes. scale multiplies the model at clone time. dropRotation (degrees) is applied when an item is laid down, so long thin things lie flat on the deck instead of standing up.",
+  "items": [
+    { "id":"ring",     "name":"Iron ring",       "model":null,             "shape":"torus", "size":0.12, "mass":0.4,  "ferrous":true, "value":3,   "weight":0,  "guarantee":8, "depth":[3,14], "color":"#8A8272", "dropRotation":{"x":90,"y":0,"z":0} },
+    { "id":"hook",     "name":"Enormous hook",   "model":"catch_hook",     "size":1.20, "mass":4.0,  "ferrous":true, "value":12,  "weight":16, "depth":[3,14] },
+    { "id":"chainsaw", "name":"Chainsaw",        "model":"catch_chainsaw", "size":0.90, "mass":5.0,  "ferrous":true, "value":25,  "weight":14, "depth":[3,14], "scale":3.0, "color":"#9A9DA0" },
+    { "id":"guitar",   "name":"Electric guitar", "model":"catch_guitar",   "size":1.00, "mass":3.5,  "ferrous":true, "value":35,  "weight":12, "depth":[3,14], "dropRotation":{"x":-90,"y":0,"z":0} },
+    { "id":"rifle",    "name":"M16 rifle",       "model":"catch_rifle",    "size":0.99, "mass":3.6,  "ferrous":true, "value":40,  "weight":10, "depth":[4,14], "dropRotation":{"x":90,"y":0,"z":0} },
+    { "id":"chest",    "name":"Treasure chest",  "model":"catch_chest",    "size":0.60, "mass":30.0, "ferrous":true, "value":120, "weight":3,  "guarantee":5, "depth":[5,14] },
+    { "id":"fatboy",   "name":"Unexploded bomb", "model":"catch_fatboy",   "size":1.10, "mass":22.0, "ferrous":true, "value":200, "weight":2,  "guarantee":6, "depth":[6,14], "dropRotation":{"x":90,"y":0,"z":0} }
+  ]
+}

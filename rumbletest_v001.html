@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>rumble test v001</title>
+<style>
+:root{--bg:#10171A;--panel:#172126;--rule:#2A3A41;--ink:#C8D6DA;--dim:#6E858D;
+  --mint:#6FD3C4;--amber:#E8A33D;--sig:#E2564B;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-sans-serif,system-ui,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:20px 22px 60px}
+h1{font-size:13px;letter-spacing:.22em;text-transform:uppercase;margin:0 0 4px}
+h2{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin:0 0 10px}
+.sub{font-family:var(--mono);font-size:12px;color:var(--dim);margin-bottom:18px}
+.panel{background:var(--panel);border:1px solid var(--rule);padding:14px 16px 18px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+button{font-family:var(--mono);font-size:13px;background:transparent;color:var(--ink);
+  border:1px solid var(--rule);padding:14px 10px;cursor:pointer}
+button:hover{border-color:var(--mint);color:var(--mint)}
+button.hot{border-color:var(--amber);color:var(--amber)}
+.hint{font-size:12px;color:var(--dim);line-height:1.6;margin-top:12px}
+.big{font-family:var(--mono);font-size:15px;color:var(--mint);min-height:22px;margin-top:10px}
+.gate{padding:40px;text-align:center;border:1px dashed var(--rule);color:var(--dim);font-family:var(--mono)}
+</style></head><body><div class="wrap">
+<h1>Rumble test v001</h1>
+<div class="sub" id="dev">waiting for controller - press any button</div>
+
+<div id="main" style="display:none">
+<div class="panel">
+  <h2>A. Magnitude sweep</h2>
+  <div class="grid" id="magrid"></div>
+  <div class="hint">Each holds for 1.5 s at a fixed magnitude. <b>The question: can you feel any
+    difference between 0.05 and 1.00?</b> If they all feel identical, the motors ignore magnitude
+    and are effectively on/off.</div>
+</div>
+
+<div class="panel">
+  <h2>B. Duty cycle sweep</h2>
+  <div class="grid" id="dutygrid"></div>
+  <div class="hint">Same 1.5 s, always full magnitude, but pulsed on and off at 100 ms.
+    5% means 5 ms on, 95 ms off. If A felt flat and B has a clear ramp, duty cycling is the
+    way to express weight.</div>
+</div>
+
+<div class="panel">
+  <h2>C. Back to back</h2>
+  <div class="grid">
+    <button data-ab="mag">Magnitude 0.05 vs 0.85</button>
+    <button data-ab="duty">Duty 8% vs 85%</button>
+  </div>
+  <div class="hint">Alternates the two levels four times, 700 ms each, so the contrast is easy
+    to judge. Tell me which pair you can actually distinguish.</div>
+</div>
+
+<div class="big" id="status"></div>
+</div>
+
+<div id="gate" class="gate">Press any button on the controller.</div>
+</div>
+
+<script>
+"use strict";
+var pad=null, timers=[];
+function gp(){ var l=navigator.getGamepads?navigator.getGamepads():[];
+  for(var i=0;i<l.length;i++) if(l[i]) return l[i]; return null; }
+function act(){ var g=gp(); return g&&g.vibrationActuator&&g.vibrationActuator.playEffect?g.vibrationActuator:null; }
+function stopAll(){ timers.forEach(clearTimeout); timers=[];
+  var a=act(); if(a&&a.reset) a.reset().catch(function(){}); }
+function play(mag,ms){ var a=act(); if(!a) return;
+  a.playEffect("dual-rumble",{startDelay:0,duration:ms,strongMagnitude:mag,weakMagnitude:mag})
+   .catch(function(){}); }
+
+/* sustained hold: retrigger faster than the effect expires */
+function hold(mag,totalMs,label){
+  stopAll(); document.getElementById("status").textContent = label;
+  var step=90, n=Math.ceil(totalMs/step);
+  for(var i=0;i<n;i++) (function(k){
+    timers.push(setTimeout(function(){ play(mag,140); }, k*step));
+  })(i);
+  timers.push(setTimeout(function(){ stopAll();
+    document.getElementById("status").textContent = label + "  - done"; }, totalMs));
+}
+
+/* duty cycle at full magnitude, 100 ms period */
+function duty(frac,totalMs,label){
+  stopAll(); document.getElementById("status").textContent = label;
+  var period=100, onMs=Math.max(4, Math.round(period*frac)), n=Math.ceil(totalMs/period);
+  for(var i=0;i<n;i++) (function(k){
+    timers.push(setTimeout(function(){ play(1.0,onMs); }, k*period));
+  })(i);
+  timers.push(setTimeout(function(){ stopAll();
+    document.getElementById("status").textContent = label + "  - done"; }, totalMs));
+}
+
+function ab(kind){
+  stopAll();
+  var lo = kind==="mag" ? 0.05 : 0.08, hi = kind==="mag" ? 0.85 : 0.85;
+  var seq=[lo,hi,lo,hi,lo,hi,lo,hi], t=0;
+  seq.forEach(function(v,i){
+    (function(val,idx){
+      timers.push(setTimeout(function(){
+        document.getElementById("status").textContent =
+          (kind==="mag"?"magnitude ":"duty ") + val + (idx%2?"   HIGH":"   low");
+        if(kind==="mag") hold(val,650,""); else duty(val,650,"");
+      }, i*700));
+    })(v,i);
+  });
+  timers.push(setTimeout(function(){ stopAll();
+    document.getElementById("status").textContent="A/B done"; }, seq.length*700+200));
+}
+
+var MAGS=[0.05,0.10,0.20,0.35,0.50,0.70,1.00];
+var DUTIES=[0.05,0.15,0.30,0.50,0.70,1.00];
+function build(){
+  var m=document.getElementById("magrid"), d=document.getElementById("dutygrid");
+  m.innerHTML=""; d.innerHTML="";
+  MAGS.forEach(function(v){ var b=document.createElement("button");
+    b.textContent="mag "+v.toFixed(2);
+    b.onclick=function(){ hold(v,1500,"magnitude "+v.toFixed(2)); }; m.appendChild(b); });
+  DUTIES.forEach(function(v){ var b=document.createElement("button");
+    b.textContent="duty "+Math.round(v*100)+"%";
+    b.onclick=function(){ duty(v,1500,"duty "+Math.round(v*100)+"%"); }; d.appendChild(b); });
+  document.querySelectorAll("[data-ab]").forEach(function(b){
+    b.onclick=function(){ ab(b.getAttribute("data-ab")); }; });
+}
+
+function tick(){
+  var g=gp();
+  if(g && !pad){
+    pad=g; build();
+    document.getElementById("gate").style.display="none";
+    document.getElementById("main").style.display="";
+    document.getElementById("dev").textContent =
+      g.id + "   |   rumble " + (act()?"available":"UNSUPPORTED");
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+</script></body></html>

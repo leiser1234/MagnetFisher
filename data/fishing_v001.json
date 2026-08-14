@@ -1,0 +1,51 @@
+{
+  "config": "fishing_v001",
+  "waterY": 0.0,
+
+  "throw": {
+    "elevationDeg": 42,
+    "minSpeed": 3.0,
+    "maxSpeed": 7.8,
+    "chargeSeconds": 1.2,
+    "handHeight": 1.20,
+    "handForward": 0.35,
+    "gravity": 9.81
+  },
+
+  "magnet": {
+    "radius": 0.075,
+    "sinkSpeed": 3.0,
+    "snapRadius": 0.45,
+    "nearBottom": 0.60,
+    "hintRadius": 2.0,
+    "dragSpeed": 1.1,
+    "reelSpeed": 2.4,
+    "slowReelFactor": 0.45,
+    "landedDistance": 1.10,
+    "ropeLength": 18.0,
+    "ropeSegments": 14
+  },
+
+  "tension": {
+    "riseAtMaxMass": 0.85,
+    "fall": 0.55,
+    "snapAt": 1.0,
+    "maxMassKg": 30
+  },
+
+  "field": {
+    "minX": -9.0, "maxX": 11.0, "minZ": 9.0, "maxZ": 27.0,
+    "cellSize": 2.53,
+    "jitter": 0.8,
+    "minDepth": 3.0,
+    "maxCastRange": 8.5,
+    "respawnSeconds": 12
+  },
+
+  "drop": {
+    "cap": 25,
+    "forward": 0.60,
+    "settleSeconds": 0.35,
+    "fadeSeconds": 1.2
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "world": "world_v009",
+  "note": "Step-ups are validated against the players whole footprint so thin railings cannot be climbed. Ladders interpolate between two endpoints because the tower tapers. Stations override eye height and player radius per level.",
+  "waterY": 0.0,
+  "eyeHeight": 1.62,
+  "eyeSmoothing": 14.0,
+  "playerRadius": 0.30,
+  "walkSpeed": 2.2,
+  "climbSpeed": 1.7,
+  "stepMax": 0.30,
+  "stepUpThreshold": 0.12,
+  "footprintProbes": 4,
+  "footprintTolerance": 0.30,
+  "footprintMinPass": 3,
+  "unstickSeconds": 1.6,
+  "minGroundNormalY": 0.55,
+  "wallProbeHeights": [0.35, 1.15],
+  "climbPitchUp": 58,
+  "climbPitchDown": -58,
+  "spawn": { "x": 1.15, "z": 11.0, "y": 1.0, "yaw": 180 },
+
+  "ramps": [
+    { "name": "terrace_stairs",
+      "a": [4.78, 1.02, -0.32], "b": [3.88, 1.49, -0.32],
+      "c": [3.88, 1.49,  0.97], "d": [4.78, 1.02,  0.97] }
+  ],
+
+  "bounds": [
+    { "name": "island", "minX": -10.30, "maxX": 13.40, "minZ": -5.50, "maxZ":  6.20 },
+    { "name": "dock",   "minX":  -0.10, "maxX":  2.40, "minZ":  5.50, "maxZ": 18.20 }
+  ],
+
+  "ladders": [
+    { "name": "lower", "bottomY": 1.68, "topY": 3.50, "facing": 180, "bodyOffset": 0.30, "reach": 1.30,
+      "bottom": { "x": 2.00, "z": -0.60 },
+      "top":    { "x": 2.00, "z": -0.60 },
+      "exitBottom": { "x": 2.00, "z": -1.05 },
+      "exitTop":    { "x": 2.00, "z":  0.30 } },
+
+    { "name": "upper", "bottomY": 3.68, "topY": 10.03, "facing": 90, "bodyOffset": 0.30, "reach": 1.30,
+      "bottom": { "x": 1.23, "z": 0.00 },
+      "top":    { "x": 0.83, "z": 0.00 },
+      "exitBottom": { "x": 1.60, "z": 0.00 },
+      "exitTop":    { "x": 0.62, "z": 0.00 } }
+  ],
+
+  "stations": [
+    { "name": "terrace", "shape": "rect",
+      "minX": -2.10, "maxX": 4.30, "minZ": -2.10, "maxZ": 2.60, "yMin": 1.40, "yMax": 1.85,
+      "playerRadius": 0.18 },
+
+    { "name": "mid", "shape": "rect",
+      "minX": 0.90, "maxX": 3.10, "minZ": -0.60, "maxZ": 1.60, "yMin": 3.20, "yMax": 3.95,
+      "up": "upper", "down": "lower" },
+
+    { "name": "gallery", "shape": "disc",
+      "cx": 0.0, "cz": 0.0, "radius": 1.15, "yMin": 9.70, "yMax": 10.45,
+      "down": "upper", "eyeHeight": 1.20, "playerRadius": 0.18 }
+  ],
+
+  "fishingZone": { "minX": -0.10, "maxX": 2.40, "minZ": 12.20, "maxZ": 18.20 }
+}

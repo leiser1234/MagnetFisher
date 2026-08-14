@@ -1,0 +1,81 @@
+{
+  "config": "launch_v004",
+  "note": "Rocket true scale 110.70 m, textured. Pad medium grey, one third rocket height. Smoke is water vapor: near-white, ~20s life. Lander: half speed down to lighthouse height, steady linear deceleration below that to 3 ft/s touchdown, offset 45deg for railing clearance.",
+
+  "pad": { "x": -46.0, "z": 104.0, "size": 36.9, "topY": 1.0, "depth": 10.0, "color": "#787B7E" },
+
+  "rocket": {
+    "model": "./assets/SaturnV_v003.glb",
+    "height": 110.70,
+    "engineY": 0.55,
+    "engines": [[0,0],[3.5,3.5],[3.5,-3.5],[-3.5,-3.5],[-3.5,3.5]]
+  },
+
+  "countdown": { "seconds": 5 },
+
+  "flight": {
+    "accelStart": 4.0,
+    "accelEnd": 30.0,
+    "rampSeconds": 15.0,
+    "burnSeconds": 26.0,
+    "rollRate": 5.0,
+    "cutoffY": 900.0
+  },
+
+  "smoke": {
+    "max": 2600,
+    "rate": 150,
+    "life": [16.0, 22.0],
+    "size": [3.5, 34.0],
+    "outSpeed": [7.0, 16.0],
+    "downSpeed": 5.0,
+    "buoyancy": 0.9,
+    "drag": 1.1,
+    "wind": [0.9, 0.0, 0.35],
+    "warm": "#FFFFFF",
+    "cool": "#FFFFFF",
+    "opacity": 0.5
+  },
+
+  "flame": {
+    "max": 280,
+    "rate": 230,
+    "life": [0.22, 0.42],
+    "size": [2.2, 9.0],
+    "downSpeed": 46.0,
+    "spread": 3.0,
+    "hot": "#FFF2C0",
+    "cold": "#FF5A12",
+    "opacity": 0.95
+  },
+
+  "lander": {
+    "model": "./assets/LunarModule_v005.glb",
+    "footSpan": 4.2,
+    "height": 3.03,
+    "pad": { "x": -6.5, "z": 0.0, "groundY": 1.0 },
+    "restClearance": 0.02,
+    "yawDeg": 45,
+
+    "startY": 240.0,
+    "lighthouseTopY": 10.03,
+    "fastSpeed": 6.67,
+    "touchSpeed": 0.3048,
+
+    "vapor": {
+      "startHeight": 14.0,
+      "quietRate": 14,
+      "boostRate": 70,
+      "boostHeightFrac": 0.5,
+      "max": 320,
+      "life": [5.5, 9.0],
+      "size": [1.0, 7.0],
+      "down": 8.0,
+      "spread": 1.6,
+      "buoyancy": 2.0,
+      "warm": "#F3F3F1",
+      "cool": "#FFFFFF",
+      "opacity": 0.55
+    }
+  }
+}

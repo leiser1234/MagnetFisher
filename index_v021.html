@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>magnets v021 - fishing - climb test</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#0C1215;
+    font-family:ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif}
+  canvas{display:block}
+  #hud{position:fixed;top:14px;left:14px;font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;
+    font-size:12px;line-height:1.65;color:#C8D6DA;background:rgba(16,23,26,.72);
+    border:1px solid #2A3A41;padding:10px 14px;pointer-events:none;white-space:pre}
+  #prompt{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);font-size:15px;
+    color:#E8A33D;text-shadow:0 1px 4px #000;opacity:0;transition:opacity .18s;
+    pointer-events:none;text-align:center;white-space:pre}
+  #zone{position:fixed;bottom:44px;left:50%;transform:translateX(-50%);font-size:15px;
+    color:#6FD3C4;text-shadow:0 1px 4px #000;opacity:0;transition:opacity .35s;pointer-events:none}
+  .on{opacity:1 !important}
+  #count{position:fixed;top:20%;left:50%;transform:translateX(-50%);text-align:center;
+    font-family:ui-monospace,Consolas,monospace;color:#E2564B;text-shadow:0 2px 10px #000;
+    pointer-events:none;opacity:0;transition:opacity .2s}
+  #count .n{font-size:72px;line-height:1}
+  #count .l{font-size:13px;letter-spacing:.28em;text-transform:uppercase;color:#E8A33D}
+  #cmds{position:fixed;bottom:14px;right:14px;font-family:ui-monospace,Consolas,monospace;
+    font-size:11px;line-height:1.75;color:#9FB0B6;background:rgba(16,23,26,.78);
+    border:1px solid #2A3A41;padding:9px 12px;pointer-events:none;white-space:pre;text-align:right}
+  #cmds b{color:#E8A33D;font-weight:400}
+  #cmds .off{color:#4A5A61}
+  #load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+    color:#6E858D;font-family:ui-monospace,monospace;font-size:13px;background:#0C1215}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="load">loading lighthouse...</div>
+<div id="hud"></div>
+<div id="cmds"></div>
+<div id="prompt"></div>
+<div id="zone">Fishing zone</div>
+<div id="count"><div class="l" id="countL"></div><div class="n" id="countN"></div></div>
+
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { Input, loadProfile } from "./src/input_v009.js";
+import { Player, loadWorld } from "./src/player_v007.js";
+import { CatchSet, NodeField, DropPile, loadJSON } from "./src/catch_v006.js";
+import { Magnet } from "./src/magnet_v005.js";
+import { Kart } from "./src/kart_v002.js";
+import { CameraBuoy, SeabedReveal } from "./src/camera_v002.js";
+import { LaunchPad, Puffs, puffTexture } from "./src/launch_v003.js";
+import { Lander } from "./src/lander_v004.js";
+import { ViewCycler } from "./src/views_v002.js";
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x8FA9B8);
+scene.fog = new THREE.Fog(0x8FA9B8, 60, 320);
+const camera = new THREE.PerspectiveCamera(72, innerWidth/innerHeight, 0.05, 6000);
+
+scene.add(new THREE.HemisphereLight(0xBFD8E6, 0x2E3A38, 1.5));
+const sun = new THREE.DirectionalLight(0xFFF3E0, 1.9);
+sun.position.set(-40, 60, 25); scene.add(sun);
+
+const world   = await loadWorld("./data/world_v006.json");
+const profile = await loadProfile("./data/pad_profile_v010.json");
+const input   = new Input(profile);
+
+const SKIP = new Set(["Water_Surface", "Rocky_Terrain"]);
+const colliders = [];
+await new Promise((res, rej) => new GLTFLoader().load(
+  "./assets/Lighthouse_Magnets_v001.glb",
+  g => { scene.add(g.scene); g.scene.updateMatrixWorld(true);
+         g.scene.traverse(o => { if (o.isMesh && !SKIP.has(o.name)) colliders.push(o); });
+         res(); }, undefined, rej));
+document.getElementById("load").remove();
+
+const player = new Player(world, input, colliders);
+input.bodyYaw = world.spawn.yaw;
+
+const fishCfg = await loadJSON("./data/fishing_v006.json");
+const table   = await loadJSON("./data/catch_table_v008.json");
+const catchModels = await new Promise((res, rej) =>
+  new GLTFLoader().load("./assets/Catches_v002.glb", g => res(g.scene), undefined, rej));
+catchModels.updateMatrixWorld(true);          // prototypes only, never added to the scene
+const catchSet = new CatchSet(table, catchModels);
+if (catchSet.missing.length) console.warn("[catch] models not found:", catchSet.missing);
+
+const seabed = [];
+scene.traverse(o => { if (o.isMesh && o.name === "Rocky_Terrain") seabed.push(o); });
+
+const field = new NodeField(fishCfg, catchSet, seabed, colliders);
+const seeded = field.seed(world.fishingZone);
+const pile = new DropPile(fishCfg, catchSet, scene);
+const magnet = new Magnet(fishCfg, field, catchSet, scene, colliders, seabed);
+
+const kartCfg = await loadJSON("./data/kart_v003.json");
+const kartGltf = await new Promise((res, rej) =>
+  new GLTFLoader().load(kartCfg.model, g => res(g.scene), undefined, rej));
+scene.add(kartGltf);
+const kart = new Kart(kartCfg, kartGltf, player, colliders);
+
+const buoy   = new CameraBuoy(fishCfg, scene, colliders);
+const reveal = new SeabedReveal(catchSet, scene, fishCfg.buoy.revealRadius);
+let tool = "magnet";
+
+const launchCfg = await loadJSON("./data/launch_v005.json");
+const rocketScene = await new Promise((res, rej) =>
+  new GLTFLoader().load(launchCfg.rocket.model, g => res(g.scene), undefined, rej));
+const pad = new LaunchPad(launchCfg, scene, rocketScene);
+const countEl = document.getElementById("count");
+const countN = document.getElementById("countN");
+const countL = document.getElementById("countL");
+const cmdsEl = document.getElementById("cmds");
+
+const landerScene = await new Promise((res, rej) =>
+  new GLTFLoader().load(launchCfg.lander.model, g => res(g.scene), undefined, rej));
+const lander = new Lander(launchCfg, scene, landerScene, colliders, Puffs, puffTexture);
+
+const views = new ViewCycler(launchCfg, {
+  launchPad: pad, lander,
+  rocketHeight: launchCfg.rocket.height,
+  rocketPad: { x: launchCfg.pad.x, z: launchCfg.pad.z },
+  lighthouse: { x: 0, z: 0 },
+  lighthouseTopY: 10.03
+});
+let rocketFlown = false;
+
+const keys = {};
+addEventListener("keydown", e => { keys[e.code] = true; if (e.code === "KeyC") input.recenter();
+  if (e.code === "KeyV") input.alignBodyToView();
+  if (e.code === "Digit1") pad.arm();
+  if (e.code === "Digit2") pad.fire();
+  if (e.code === "Digit0") { pad.reset(); lander.reset(); rocketFlown = false; }
+  if (e.code === "KeyP") views.next();
+  if (e.code === "KeyM") tool = tool === "magnet" ? "camera" : "magnet";
+  if (e.code === "KeyT") { pad.reset(); lander.reset(); rocketFlown = false; }
+  if (e.code === "KeyG" && buoy.floating) buoy.viewing = !buoy.viewing;
+  if (e.code === "KeyX") player.unstick(); });
+addEventListener("keyup",   e => keys[e.code] = false);
+let kPrev = {};
+function keyboard(dt) {
+  const f  = (keys.KeyW?1:0) - (keys.KeyS?1:0);
+  const t  = (keys.KeyD?1:0) - (keys.KeyA?1:0);
+  const lx = (keys.ArrowRight?1:0) - (keys.ArrowLeft?1:0);
+  const ly = (keys.ArrowUp?1:0) - (keys.ArrowDown?1:0);
+  if (f) input.move = f;
+  if (t) input.bodyYaw -= t * 110 * dt;
+  if (lx) input.lookOffset = Math.max(-120, Math.min(120, input.lookOffset - lx * 140 * dt));
+  if (ly) input.pitch = Math.max(-80, Math.min(80, input.pitch + ly * 100 * dt));
+  input.curr = { menuUp:{down:!!keys.KeyE}, menuDown:{down:!!keys.KeyQ}, cancel:{down:false} };
+  input.edgeDown = {};
+  if (keys.KeyE && !kPrev.KeyE) input.edgeDown.menuUp = true;
+  if (keys.KeyQ && !kPrev.KeyQ) input.edgeDown.menuDown = true;
+  kPrev = Object.assign({}, keys);
+}
+
+const hud = document.getElementById("hud");
+const prompt = document.getElementById("prompt");
+const zone = document.getElementById("zone");
+let last = performance.now(), fps = 0;
+
+addEventListener("resize", () => {
+  camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+function promptText() {
+  if (buoy.viewing) return "R to leave camera view   -   B to reel the camera back";
+  if (kart.driving) return "Y to get out";
+  if (kart.nearPlayer() && !magnet.busy && magnet.state !== "holding") return "Y to drive the kart";
+  if (player.ladder)
+    return "D-pad up / down to climb the " + player.ladder.name + " ladder\nB to let go";
+  const o = player.climbOptions;
+  const lines = [];
+  if (o.up)   lines.push("D-pad up to climb the " + o.up.name + " ladder");
+  if (o.down) lines.push("D-pad down to descend the " + o.down.name + " ladder");
+  return lines.join("\n");
+}
+
+renderer.setAnimationLoop(() => {
+  const now = performance.now();
+  const dt = Math.min(0.05, (now - last)/1000); last = now;
+  fps += ((1/Math.max(dt,1e-4)) - fps) * 0.1;
+
+  input.update(dt, now);
+  if (!input.connected) keyboard(dt);
+
+  const cinematic = !views.playable;
+
+  if (input.pressed("toolToggle") && !kart.driving && !magnet.busy && magnet.state !== "holding")
+    tool = tool === "magnet" ? "camera" : "magnet";
+  if (buoy.floating && input.pressed("cameraView")) buoy.viewing = !buoy.viewing;
+  if (!buoy.floating) buoy.viewing = false;
+
+  if (kart.driving) {
+    kart.update(dt, input);
+    if (!cinematic && !buoy.viewing) kart.applyCamera(camera, input);
+    if (input.pressed("interact")) kart.exit(input);
+  } else {
+    if (!buoy.viewing && !cinematic) player.update(dt);
+    if (!cinematic && !buoy.viewing) player.applyTo(camera);
+    kart.update(dt, input);
+    if (kart.nearPlayer() && input.pressed("interact") && !magnet.busy && !cinematic) kart.enter(input);
+  }
+
+  if (pad.state === "spent") rocketFlown = true;
+  if (input.pressed("armLaunch")) { if (!rocketFlown) pad.arm(); else lander.arm(); }
+  if (input.pressed("fireLaunch")) { if (!rocketFlown) pad.fire(); else lander.fire(); }
+  if (input.pressed("viewCycle")) { views.next(); input.recenter(); }
+  if (input.pressed("resetAll")) { pad.reset(); lander.reset(); rocketFlown = false; }
+  pad.update(dt, camera);
+  lander.update(dt, camera);
+
+  if (pad.state === "armed") {
+    countL.textContent = "Launch armed"; countN.textContent = "press 2";
+    countN.style.fontSize = "26px"; countEl.classList.add("on");
+  } else if (pad.state === "counting") {
+    countL.textContent = "Liftoff in"; countN.textContent = Math.ceil(pad.countdown);
+    countN.style.fontSize = "72px"; countEl.classList.add("on");
+  } else if (pad.state === "flying" && pad.t < 4) {
+    countL.textContent = ""; countN.textContent = "LIFTOFF";
+    countN.style.fontSize = "38px"; countEl.classList.add("on");
+  } else countEl.classList.remove("on");
+
+  field.update(now);
+  const magnetOn = tool === "magnet" && !kart.driving && !buoy.deployed;
+  magnet.update(dt, now, player, input,
+                player.inFishingZone && magnetOn, camera);
+  buoy.update(dt, now, player, input, camera,
+              player.inFishingZone && tool === "camera" && !kart.driving && !magnet.busy);
+  reveal.update(buoy.pos, field.nodes, buoy.viewing);
+  if (buoy.viewing) buoy.applyView(camera, input);
+  if (cinematic) views.apply(camera, dt, input);
+  if (buoy.lastEvent === "splash") input.rumble.pulse("splash", now);
+  pile.update(now);
+
+  switch (magnet.lastEvent) {
+    case "splash":  input.rumble.pulse("splash", now); break;
+    case "bottom":  input.rumble.pulse("bottom", now); break;
+    case "clank":   input.rumble.pulse("bottom", now); break;
+    case "contact": input.rumble.pulse("contact", now); break;
+    case "snap":    input.rumble.pulse("contact", now); break;
+    case "release": {
+      // lay it down directly beneath wherever the magnet is being held
+      const gy = magnet.surfaceAt(magnet.pos.x, magnet.pos.z, colliders, magnet.pos.y + 0.4);
+      pile.add(magnet.held, magnet.pos.x,
+               gy === null ? fishCfg.waterY : gy, magnet.pos.z, now);
+      magnet.releaseDone();
+      break;
+    }
+  }
+
+  // silent unless actually reeling; faint hum on an empty line; mass-scaled with a catch
+  let rumbleLevel = 0;
+  const onBottom = magnet.state === "reeling" || magnet.state === "dragging";
+  const pulling = input.held("reel") || input.held("slowReel");
+  if (onBottom && pulling) {
+    rumbleLevel = magnet.hookedItem
+      ? input.rumble.reelIntensity(magnet.hookedItem.mass)
+      : input.rumble.reelIntensity(null);
+  }
+  input.rumble.setContinuous(rumbleLevel);
+
+  const pt = promptText();
+
+  const tb = Math.round(magnet.tension * 22);
+  zone.textContent = magnet.message;
+  zone.classList.toggle("on", magnet.message.length > 0);
+  prompt.textContent = magnet.busy || magnet.state === "holding"
+    ? (magnet.tension > 0.02
+        ? "tension [" + "#".repeat(tb) + ".".repeat(22 - tb) + "]" : "")
+    : pt;
+  prompt.classList.toggle("on", prompt.textContent.length > 0);
+
+  {
+    const on = (ok, s) => ok ? s : '<span class="off">' + s + '</span>';
+    const rows = [];
+    rows.push(on(true, "+ / P    cycle view"));
+    rows.push(on(views.playable && player.inFishingZone && !kart.driving,
+                 "X / M    " + (tool === "magnet" ? "magnet" : "camera") + " tool"));
+    rows.push(on(views.playable && buoy.floating, "R / G    camera view"));
+    rows.push(on(views.playable && kart.nearPlayer() && !kart.driving, "Y        drive kart"));
+    if (!rocketFlown) {
+      rows.push(on(pad.state === "idle",  "L / 1    arm rocket"));
+      rows.push(on(pad.state === "armed", "- / 2    LAUNCH"));
+    } else {
+      rows.push(on(lander.state === "idle",  "L / 1    arm lander"));
+      rows.push(on(lander.state === "armed", "- / 2    DESCEND"));
+    }
+    rows.push(on(true, "T / 0    reset rocket"));
+    cmdsEl.innerHTML = rows.join("\n");
+  }
+
+  hud.textContent =
+      "pad     " + (input.connected ? "connected" : "none (WASD move/turn, arrows look, E/Q climb, C recentre)") + "\n"
+    + "pos     x " + player.x.toFixed(2) + "  z " + player.z.toFixed(2) + "  y " + player.y.toFixed(2) + "\n"
+    + "eye     " + player.eyeY.toFixed(2) + "  (h " + player.eyeHeight.toFixed(2)
+    + ", r " + player.radius.toFixed(2) + ")\n"
+    + "state   " + (player.ladder ? "climbing " + player.ladder.name
+                  : (player.groundOk ? "walking" : "NO GROUND")) + "\n"
+    + "station " + (player.station ? player.station.name : "-") + "\n"
+    + "body    " + (((player.bodyYaw % 360) + 360) % 360).toFixed(0) + "\u00B0"
+    + "   look " + input.lookOffset.toFixed(0) + "\u00B0"
+    + "   pitch " + input.pitch.toFixed(0) + "\u00B0\n"
+    + "zone    " + (player.inFishingZone ? "FISHING" : "-") + "\n"
+    + "stuck   " + player.stuckFor.toFixed(1) + "s   lastGood "
+    + (player.lastGood ? player.lastGood.y.toFixed(2) : "-") + "\n"
+    + "btn     " + (input.lastButton >= 0 ? input.lastButton : "-")
+    + "  of " + input.buttonCount + "\n"
+    + "view    " + views.mode + (views.playable ? "" : "  (right stick steers)") + "\n"
+    + "lander  " + lander.state + "\n"
+    + "launch  " + pad.state + (pad.state === "flying" ? "  alt " + pad.alt.toFixed(0) + " m  " + (pad.vel*3.6).toFixed(0) + " kph" : "") + "\n"
+    + "tool    " + tool + (buoy.deployed ? "  buoy:" + buoy.state : "")
+    + (buoy.viewing ? "  VIEWING  seen " + reveal.count : "") + "\n"
+    + "kart    " + (kart.driving ? kart.speedKph.toFixed(0) + " kph  yaw "
+        + (((kart.yaw % 360) + 360) % 360).toFixed(0) + "\u00B0"
+        : "parked  " + Math.hypot(player.x - kart.x, player.z - kart.z).toFixed(1) + " m away") + "\n"
+    + "magnet  " + magnet.state + "   charge " + magnet.charge.toFixed(2)
+    + "   tension " + magnet.tension.toFixed(2) + "\n"
+    + "rumble  " + rumbleLevel.toFixed(3)
+    + "  hooked " + (magnet.hookedItem ? magnet.hookedItem.id + " " + magnet.hookedItem.mass + "kg" : "-") + "\n"
+    + "held    " + (magnet.held ? magnet.held.name : "-") + "\n"
+    + "nodes   " + field.liveCount + "/" + seeded
+    + "  bomb " + field.countOf("fatboy") + "  chest " + field.countOf("chest")
+    + "  ring " + field.countOf("ring") + "\n" + "pile    " + pile.count + "   score " + pile.score + "\n"
+    + "meshes  " + colliders.length + "    fps " + fps.toFixed(0);
+
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>

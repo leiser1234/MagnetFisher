@@ -1,0 +1,51 @@
+{
+  "config": "launch_v001",
+  "note": "Rocket is true scale, 110.70 m. Pad side length is one third of that. Pad top sits at Y=1.0 to match the lighthouse island.",
+
+  "pad": { "x": -46.0, "z": 104.0, "size": 36.9, "topY": 1.0, "depth": 10.0, "color": "#787B7E" },
+
+  "rocket": {
+    "model": "./assets/SaturnV_v001.glb",
+    "height": 110.70,
+    "engineY": 0.55,
+    "engines": [[0,0],[3.5,3.5],[3.5,-3.5],[-3.5,-3.5],[-3.5,3.5]]
+  },
+
+  "countdown": { "seconds": 5 },
+
+  "flight": {
+    "accelStart": 4.0,
+    "accelEnd": 30.0,
+    "rampSeconds": 15.0,
+    "burnSeconds": 26.0,
+    "rollRate": 5.0,
+    "cutoffY": 900.0
+  },
+
+  "smoke": {
+    "max": 900,
+    "rate": 130,
+    "life": [5.5, 9.0],
+    "size": [3.5, 34.0],
+    "outSpeed": [16.0, 34.0],
+    "downSpeed": 7.0,
+    "buoyancy": 3.4,
+    "drag": 0.55,
+    "wind": [0.9, 0.0, 0.35],
+    "warm": "#C9B49E",
+    "cool": "#DCDEE0",
+    "opacity": 0.82
+  },
+
+  "flame": {
+    "max": 280,
+    "rate": 230,
+    "life": [0.22, 0.42],
+    "size": [2.2, 9.0],
+    "downSpeed": 46.0,
+    "spread": 3.0,
+    "hot": "#FFF2C0",
+    "cold": "#FF5A12",
+    "opacity": 0.95
+  }
+}

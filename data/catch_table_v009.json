@@ -1,0 +1,22 @@
+{
+  "table": "catch_table_v009",
+  "note": "Treasure chest removed. Hook comes in four sizes off one model via scale; their combined weight matches the old single hook so density is unchanged. Guarantees: 3 safes, 5 RPGs, 6 bombs, 8 rings.",
+  "items": [
+    { "id":"ring",     "name":"Iron ring",        "model":null,             "shape":"torus", "size":0.12, "mass":0.4,  "ferrous":true, "value":3,   "weight":0,  "guarantee":8, "depth":[3,14], "color":"#8A8272", "dropRotation":{"x":90,"y":0,"z":0} },
+
+    { "id":"hook_xs",  "name":"Small hook",       "model":"catch_hook",     "size":0.40, "scale":0.333, "mass":0.6,  "ferrous":true, "value":3,   "weight":4,  "depth":[3,14] },
+    { "id":"hook_s",   "name":"Hook",             "model":"catch_hook",     "size":0.60, "scale":0.500, "mass":1.2,  "ferrous":true, "value":5,   "weight":4,  "depth":[3,14] },
+    { "id":"hook_m",   "name":"Large hook",       "model":"catch_hook",     "size":0.85, "scale":0.708, "mass":2.2,  "ferrous":true, "value":8,   "weight":4,  "depth":[3,14] },
+    { "id":"hook_l",   "name":"Enormous hook",    "model":"catch_hook",     "size":1.20, "scale":1.000, "mass":4.0,  "ferrous":true, "value":12,  "weight":4,  "depth":[3,14] },
+
+    { "id":"chainsaw", "name":"Chainsaw",         "model":"catch_chainsaw", "size":0.90, "scale":3.0, "mass":5.0,  "ferrous":true, "value":25,  "weight":11, "depth":[3,14], "color":"#9A9DA0" },
+    { "id":"guitar",   "name":"Electric guitar",  "model":"catch_guitar",   "size":1.00, "mass":3.5,  "ferrous":true, "value":35,  "weight":9,  "depth":[3,14], "dropRotation":{"x":-90,"y":0,"z":0} },
+    { "id":"rifle",    "name":"M16 rifle",        "model":"catch_rifle",    "size":0.99, "mass":3.6,  "ferrous":true, "value":40,  "weight":8,  "depth":[4,14], "dropRotation":{"x":90,"y":0,"z":0} },
+    { "id":"dynamite", "name":"Bundle of dynamite","model":"catch_dynamite","size":0.32, "mass":1.5,  "ferrous":true, "value":30,  "weight":8,  "depth":[3,14] },
+    { "id":"sword",    "name":"Long sword",       "model":"catch_sword",    "size":1.10, "mass":2.5,  "ferrous":true, "value":60,  "weight":6,  "depth":[4,14], "dropRotation":{"x":90,"y":0,"z":0} },
+
+    { "id":"rpg",      "name":"RPG launcher",     "model":"catch_rpg",      "size":1.00, "mass":7.0,  "ferrous":true, "value":70,  "weight":4,  "guarantee":5, "depth":[4,14], "dropRotation":{"x":90,"y":0,"z":0} },
+    { "id":"safe",     "name":"Safe",             "model":"catch_safe",     "size":0.90, "mass":30.0, "ferrous":true, "value":150, "weight":2,  "guarantee":3, "depth":[5,14] },
+    { "id":"fatboy",   "name":"Unexploded bomb",  "model":"catch_fatboy",   "size":1.10, "mass":22.0, "ferrous":true, "value":200, "weight":2,  "guarantee":6, "depth":[6,14], "dropRotation":{"x":90,"y":0,"z":0} }
+  ]
+}

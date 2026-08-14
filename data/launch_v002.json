@@ -1,0 +1,64 @@
+{
+  "config": "launch_v002",
+  "note": "Rocket is true scale, 110.70 m. Pad side length is one third of that. Pad top sits at Y=1.0 to match the lighthouse island.",
+
+  "pad": { "x": -46.0, "z": 104.0, "size": 36.9, "topY": 1.0, "depth": 10.0, "color": "#787B7E" },
+
+  "rocket": {
+    "model": "./assets/SaturnV_v001.glb",
+    "height": 110.70,
+    "engineY": 0.55,
+    "engines": [[0,0],[3.5,3.5],[3.5,-3.5],[-3.5,-3.5],[-3.5,3.5]]
+  },
+
+  "countdown": { "seconds": 5 },
+
+  "flight": {
+    "accelStart": 4.0,
+    "accelEnd": 30.0,
+    "rampSeconds": 15.0,
+    "burnSeconds": 26.0,
+    "rollRate": 5.0,
+    "cutoffY": 900.0
+  },
+
+  "smoke": {
+    "max": 1400,
+    "rate": 195,
+    "life": [5.5, 9.0],
+    "size": [3.5, 34.0],
+    "outSpeed": [16.0, 34.0],
+    "downSpeed": 7.0,
+    "buoyancy": 3.4,
+    "drag": 0.55,
+    "wind": [0.9, 0.0, 0.35],
+    "warm": "#D8D6D2",
+    "cool": "#EFF1F2",
+    "opacity": 0.72
+  },
+
+  "lander": {
+    "model": "./assets/LunarModule_v003.glb",
+    "footSpan": 5.5,
+    "height": 3.96,
+    "pad": { "x": -7.0, "z": 0.0, "groundY": 1.0 },
+    "startY": 240.0,
+    "descentStart": 22.0,
+    "decelStart": 40.0,
+    "touchSpeed": 1.2,
+    "smoke": { "max": 260, "rate": 55, "life": [1.6,3.0], "size": [1.2,6.0],
+               "down": 9.0, "spread": 2.0, "buoyancy": 2.2, "warm": "#DEDCD8", "cool": "#F0F1F2", "opacity": 0.55 }
+  },
+
+  "flame": {
+    "max": 280,
+    "rate": 230,
+    "life": [0.22, 0.42],
+    "size": [2.2, 9.0],
+    "downSpeed": 46.0,
+    "spread": 3.0,
+    "hot": "#FFF2C0",
+    "cold": "#FF5A12",
+    "opacity": 0.95
+  }
+}

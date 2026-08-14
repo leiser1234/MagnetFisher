@@ -1,0 +1,32 @@
+{
+  "config": "kart_v002",
+  "model": "./assets/Kart_v001.glb",
+  "note": "Kart is 2.10 x 1.08 x 0.68 m, origin at the wheelbase centre on the ground. Native forward is -Z, matching the player's yaw convention.",
+
+  "spawn": { "x": 8.0, "z": 2.0, "yaw": 90 },
+
+  "drive": {
+    "topSpeed": 5.6,
+    "reverseSpeed": 3.0,
+    "accel": 5.0,
+    "brake": 8.0,
+    "coastDrag": 6.0,
+    "maxTurnRate": 120,
+    "turnSpeedRef": 3.5,
+    "maxSteerDeg": 26
+  },
+
+  "wheels": {
+    "frontZ": -0.527, "rearZ": 0.527, "trackX": 0.387,
+    "frontRadius": 0.121, "rearRadius": 0.155
+  },
+
+  "body": { "halfLength": 1.08, "halfWidth": 0.46, "probeHeight": 0.30 },
+
+  "ground": { "level": 1.0, "tolerance": 0.15 },
+
+  "seat": { "eyeHeight": 0.95, "offsetZ": 0.10 },
+
+  "enter": { "radius": 2.5 },
+  "exit":  { "radius": 1.35, "samples": 12, "fallbackRadius": 2.10 }
+}

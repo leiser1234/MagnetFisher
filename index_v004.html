@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>magnets v004 - climb test</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#0C1215;
+    font-family:ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif}
+  canvas{display:block}
+  #hud{position:fixed;top:14px;left:14px;font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;
+    font-size:12px;line-height:1.65;color:#C8D6DA;background:rgba(16,23,26,.72);
+    border:1px solid #2A3A41;padding:10px 14px;pointer-events:none;white-space:pre}
+  #prompt{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);font-size:15px;
+    color:#E8A33D;text-shadow:0 1px 4px #000;opacity:0;transition:opacity .18s;
+    pointer-events:none;text-align:center;white-space:pre}
+  #zone{position:fixed;bottom:44px;left:50%;transform:translateX(-50%);font-size:15px;
+    color:#6FD3C4;text-shadow:0 1px 4px #000;opacity:0;transition:opacity .35s;pointer-events:none}
+  .on{opacity:1 !important}
+  #load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+    color:#6E858D;font-family:ui-monospace,monospace;font-size:13px;background:#0C1215}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="load">loading lighthouse...</div>
+<div id="hud"></div>
+<div id="prompt"></div>
+<div id="zone">Fishing zone</div>
+
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { Input, loadProfile } from "./src/input_v002.js";
+import { Player, loadWorld } from "./src/player_v004.js";
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x8FA9B8);
+scene.fog = new THREE.Fog(0x8FA9B8, 60, 320);
+const camera = new THREE.PerspectiveCamera(72, innerWidth/innerHeight, 0.05, 900);
+
+scene.add(new THREE.HemisphereLight(0xBFD8E6, 0x2E3A38, 1.5));
+const sun = new THREE.DirectionalLight(0xFFF3E0, 1.9);
+sun.position.set(-40, 60, 25); scene.add(sun);
+
+const world   = await loadWorld("./data/world_v004.json");
+const profile = await loadProfile("./data/pad_profile_v002.json");
+const input   = new Input(profile);
+
+const SKIP = new Set(["Water_Surface", "Rocky_Terrain"]);
+const colliders = [];
+await new Promise((res, rej) => new GLTFLoader().load(
+  "./assets/Lighthouse_Magnets_v001.glb",
+  g => { scene.add(g.scene); g.scene.updateMatrixWorld(true);
+         g.scene.traverse(o => { if (o.isMesh && !SKIP.has(o.name)) colliders.push(o); });
+         res(); }, undefined, rej));
+document.getElementById("load").remove();
+
+const player = new Player(world, input, colliders);
+input.bodyYaw = world.spawn.yaw;
+
+const keys = {};
+addEventListener("keydown", e => { keys[e.code] = true; if (e.code === "KeyC") input.recenter(); });
+addEventListener("keyup",   e => keys[e.code] = false);
+let kPrev = {};
+function keyboard(dt) {
+  const f  = (keys.KeyW?1:0) - (keys.KeyS?1:0);
+  const t  = (keys.KeyD?1:0) - (keys.KeyA?1:0);
+  const lx = (keys.ArrowRight?1:0) - (keys.ArrowLeft?1:0);
+  const ly = (keys.ArrowUp?1:0) - (keys.ArrowDown?1:0);
+  if (f) input.move = f;
+  if (t) input.bodyYaw -= t * 110 * dt;
+  if (lx) input.lookOffset = Math.max(-120, Math.min(120, input.lookOffset - lx * 140 * dt));
+  if (ly) input.pitch = Math.max(-80, Math.min(80, input.pitch + ly * 100 * dt));
+  input.curr = { menuUp:{down:!!keys.KeyE}, menuDown:{down:!!keys.KeyQ}, cancel:{down:false} };
+  input.edgeDown = {};
+  if (keys.KeyE && !kPrev.KeyE) input.edgeDown.menuUp = true;
+  if (keys.KeyQ && !kPrev.KeyQ) input.edgeDown.menuDown = true;
+  kPrev = Object.assign({}, keys);
+}
+
+const hud = document.getElementById("hud");
+const prompt = document.getElementById("prompt");
+const zone = document.getElementById("zone");
+let last = performance.now(), fps = 0;
+
+addEventListener("resize", () => {
+  camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+function promptText() {
+  if (player.ladder)
+    return "D-pad up / down to climb the " + player.ladder.name + " ladder\nB to let go";
+  const o = player.climbOptions;
+  const lines = [];
+  if (o.up)   lines.push("D-pad up to climb the " + o.up.name + " ladder");
+  if (o.down) lines.push("D-pad down to descend the " + o.down.name + " ladder");
+  return lines.join("\n");
+}
+
+renderer.setAnimationLoop(() => {
+  const now = performance.now();
+  const dt = Math.min(0.05, (now - last)/1000); last = now;
+  fps += ((1/Math.max(dt,1e-4)) - fps) * 0.1;
+
+  input.update(dt, now);
+  if (!input.connected) keyboard(dt);
+  player.update(dt);
+  player.applyTo(camera);
+
+  if (player.zoneChanged) {
+    zone.classList.toggle("on", player.inFishingZone);
+    if (player.inFishingZone) input.rumble.pulse("bottom", now);
+  }
+  const pt = promptText();
+  prompt.textContent = pt;
+  prompt.classList.toggle("on", pt.length > 0);
+
+  hud.textContent =
+      "pad     " + (input.connected ? "connected" : "none (WASD move/turn, arrows look, E/Q climb, C recentre)") + "\n"
+    + "pos     x " + player.x.toFixed(2) + "  z " + player.z.toFixed(2) + "  y " + player.y.toFixed(2) + "\n"
+    + "eye     " + player.eyeY.toFixed(2) + "  (h " + player.eyeHeight.toFixed(2)
+    + ", r " + player.radius.toFixed(2) + ")\n"
+    + "state   " + (player.ladder ? "climbing " + player.ladder.name
+                  : (player.groundOk ? "walking" : "NO GROUND")) + "\n"
+    + "station " + (player.station ? player.station.name : "-") + "\n"
+    + "body    " + (((player.bodyYaw % 360) + 360) % 360).toFixed(0) + "\u00B0"
+    + "   look " + input.lookOffset.toFixed(0) + "\u00B0"
+    + "   pitch " + input.pitch.toFixed(0) + "\u00B0\n"
+    + "zone    " + (player.inFishingZone ? "FISHING" : "-") + "\n"
+    + "meshes  " + colliders.length + "    fps " + fps.toFixed(0);
+
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
